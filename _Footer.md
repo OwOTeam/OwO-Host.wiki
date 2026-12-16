@@ -1,0 +1,1 @@
+OwO! Host · [源代码](https://github.com/OwOTeam/OwO-Host) · [发布页](https://github.com/OwOTeam/OwO-Host/releases) · [问题反馈](https://github.com/OwOTeam/OwO-Host/issues) · 以 [AGPL-3.0](https://github.com/OwOTeam/OwO-Host/blob/main/LICENSE) 开源 · 按原样提供，不作任何担保
