@@ -10,10 +10,10 @@
 | `owohost-vmrest` 服务 | 以同一用户运行 VMware 的 REST 接口 vmrest，只开 Unix 套接字，不开 TCP 端口 |
 | `owohost-guests` 服务 | 关机钩子：宿主机关机或重启前，把仍在运行的虚拟机同时正常关机（最多等 10 分钟） |
 | `owohost-update.path` | 面板下载并验证过更新后，由它以 root 身份安装，网页里不用输 root 密码 |
-| `owohost-admin` 服务 | 主机访问管理（账户、SSH、WireGuard、防火墙）的 root 服务，默认关闭 |
+| `owohost-admin` 服务 | root 服务，一直运行：核对登录密码；`admin on` 后还做主机访问管理（账户、SSH、WireGuard、防火墙）和 USB 存储 |
 | `/usr/local/bin/owohostctl` | 管理工具，安装、启停、配置、体检、更新都用它 |
 
-面板默认端口 8780。设了管理员密码后，监听本机的局域网地址并强制 HTTPS。
+面板默认端口 8780，监听本机的局域网地址并强制 HTTPS，藏在登录入口后面。用这台主机的账户登录。
 
 ## 1. 准备
 
@@ -54,8 +54,7 @@
    - `-vm-dir` 可以写多次，例如 `-vm-dir /srv/vms -vm-dir /data/vms`。
    - 省略 `-vm-user` 时用执行 `sudo` 的那个用户。
    - 安装过程中会问“需要输入名称确认才能关机的虚拟机”，可以直接回车，以后再加。
-   - 接着问是否设置管理员密码，回答 y 并输入两次（至少 10 个字符）。
-   - 最后启动面板并打印地址，例如 `面板地址： https://192.168.1.10:8780`。
+   - 最后启动面板并打印带登录入口的地址，例如 `https://192.168.1.10:8780/k3f9x2ab`。
 
 ### 方式 B：从源码一键部署
 
@@ -75,7 +74,7 @@ scripts/deploy-linux.sh -vm-dir /srv/vms
 4. 运行 `sudo owohostctl install`，脚本后面的参数原样传给它；
 5. 运行 `sudo owohostctl doctor` 体检。
 
-以后更新只需 `git pull` 再运行 `scripts/deploy-linux.sh`，不用再带参数：重新安装会沿用上次的用户和目录，配置、密码和数据都保留。
+以后更新只需 `git pull` 再运行 `scripts/deploy-linux.sh`，不用再带参数：重新安装会沿用上次的用户和目录，配置和数据都保留。
 
 > 如果终端提示“缺少 npm”，说明当前 shell 的 `PATH` 里没有 npm。装好 Node.js，或把 npm 所在目录加进 `PATH` 再运行。
 
@@ -117,7 +116,11 @@ sudo owohostctl url
 sudo owohostctl doctor
 ```
 
-`doctor` 逐项检查程序、服务、面板响应、管理员密码和 vmrest 登录。在终端里运行时，能自动修的问题会问你“现在修复吗”，修完再检查一次。全部 `[正常]` 就可以用浏览器打开面板了。证书是自签的，浏览器第一次会警告，确认即可（想换成自己的证书见[安全模型](安全模型)）。
+`url` 打印登录地址，形如 `https://192.168.1.10:8780/k3f9x2ab`：最后一段是登录入口，不带它打开任何路径都是 404。
+
+`doctor` 逐项检查程序、服务、登录服务、面板响应和 vmrest 登录。在终端里运行时，能自动修的问题会问你“现在修复吗”，修完再检查一次。全部 `[正常]` 就可以用浏览器打开面板了。证书是自签的，浏览器第一次会警告，确认即可（想换成自己的证书见[安全模型](安全模型)）。
+
+用这台主机的账户登录，和 SSH 登录的用户名、密码相同：设了密码的 root，或 sudo（wheel）组的成员。其他用户要在“访问控制”页加进权限组，见[安全模型](安全模型#登录与权限)。
 
 接下来看[首次配置](首次配置)：保护重要的虚拟机、给面板起名字、配置告警。
 
@@ -131,7 +134,7 @@ Linux 上面板配置 `/etc/owohost/env` 只有 root 能读，所以 `owohostctl
 | 启动、停止、重启面板 | `sudo owohostctl start`、`stop`、`restart` |
 | 看日志 | `sudo owohostctl logs -n 200`，持续看加 `-f` |
 | 改配置 | `sudo owohostctl config set <项> <值>`，见[命令参考](owohostctl-命令参考) |
-| 改管理员密码 | `sudo owohostctl passwd`，或在“设置”页改 |
+| 查看或更换登录入口 | `sudo owohostctl entry`，`entry reset` 换一个随机入口 |
 | 开关开机自启 | `sudo owohostctl autostart on|off` |
 | 交互菜单 | `sudo owohostctl` |
 
@@ -141,7 +144,7 @@ Linux 上面板配置 `/etc/owohost/env` 只有 root 能读，所以 `owohostctl
 
 ```sh
 sudo owohostctl uninstall            # 保留数据，以后重装可以接着用
-sudo owohostctl uninstall -purge     # 连密码、记录、备注和配置一起删除，会再确认一次
+sudo owohostctl uninstall -purge     # 连登录入口、权限组、记录、备注和配置一起删除，会再确认一次
 ```
 
 卸载会停用并删除面板的服务和程序。`owohost-guests` 只停用、**不停止**：停止它会立即把所有运行中的虚拟机关机。

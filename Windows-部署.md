@@ -11,7 +11,7 @@
 | `OwOHostAdmin` 服务 | 防火墙页面需要的特权服务，默认不装 |
 | `%LOCALAPPDATA%\OwOHost` | 程序、配置、数据和日志都在这里 |
 
-安装**不需要管理员权限**。面板默认端口 8780。设了管理员密码后，监听本机的局域网地址并强制 HTTPS。
+安装**不需要管理员权限**。面板默认端口 8780，监听本机的局域网地址并强制 HTTPS，藏在登录入口后面。用这台电脑的 Windows 账户登录。
 
 ## 1. 准备
 
@@ -41,8 +41,8 @@
    ```
 
    - `-manage-vmrest`：由守护程序顺带启动并守护 vmrest，推荐加上。不加的话 vmrest 要你自己运行，默认监听 `127.0.0.1:8697`。
-   - 安装过程中会问 vmrest 地址（直接回车用 `http://127.0.0.1:8697`）、要保护的虚拟机（可留空）和管理员密码（至少 10 个字符）。
-   - 最后启动面板并打印地址。
+   - 安装过程中会问 vmrest 地址（直接回车用 `http://127.0.0.1:8697`）、要保护的虚拟机（可留空）。
+   - 最后启动面板并打印带登录入口的地址。
 
 安装做了这些事：
 
@@ -84,7 +84,11 @@ owohostctl url
 owohostctl doctor
 ```
 
-`doctor` 逐项检查程序、计划任务、面板响应、管理员密码和 vmrest 登录。在终端里运行时，能自动修的问题会问你“现在修复吗”。全部 `[正常]` 后用浏览器打开面板。证书是自签的，浏览器第一次会警告，确认即可。
+`url` 打印登录地址，形如 `https://192.168.1.20:8780/k3f9x2ab`：最后一段是登录入口，不带它打开任何路径都是 404。
+
+`doctor` 逐项检查程序、计划任务、面板响应和 vmrest 登录。在终端里运行时，能自动修的问题会问你“现在修复吗”。全部 `[正常]` 后用浏览器打开面板。证书是自签的，浏览器第一次会警告，确认即可。
+
+用这台电脑的本地账户登录，和登录 Windows 的用户名、密码相同（不能用 PIN）：Administrators 组的成员能管理全部，其他用户要在“访问控制”页加进权限组，见[安全模型](安全模型#登录与权限)。
 
 **从局域网里的其他电脑访问**：如果打不开，多半是 Windows 防火墙挡住了 8780 端口。在“以管理员身份运行”的 PowerShell 里放行：
 
@@ -106,7 +110,7 @@ New-NetFirewallRule -DisplayName "OwO! Host" -Direction Inbound -Protocol TCP -L
 | 启动、停止、重启面板 | `owohostctl start`、`stop`、`restart` |
 | 看日志 | `owohostctl logs -n 200`，持续看加 `-f`；文件在 `%LOCALAPPDATA%\OwOHost\logs\owohost.log` |
 | 改配置 | `owohostctl config set <项> <值>`，见[命令参考](owohostctl-命令参考) |
-| 改管理员密码 | `owohostctl passwd`，或在“设置”页改 |
+| 查看或更换登录入口 | `owohostctl entry`，`entry reset` 换一个随机入口 |
 | 开关登录后自启 | `owohostctl autostart on|off`（off 只是禁用计划任务，不删除） |
 | 交互菜单 | `owohostctl` |
 
@@ -120,13 +124,13 @@ New-NetFirewallRule -DisplayName "OwO! Host" -Direction Inbound -Protocol TCP -L
 owohostctl admin on
 ```
 
-这会安装 `OwOHostAdmin` 服务。**面板升级后要再运行一次**，让服务也换成新程序。主机账户、SSH 证书和 WireGuard 页面只在 Linux 上提供。详见[主机访问](主机访问)。
+这会安装 `OwOHostAdmin` 服务。**面板升级后要再运行一次**，让服务也换成新程序。主机账户、SSH 证书、WireGuard 和 USB 存储只在 Linux 上提供。登录不需要这个服务。详见[主机访问](主机访问)。
 
 ## 卸载
 
 ```powershell
 owohostctl uninstall            # 保留数据
-owohostctl uninstall -purge     # 连密码、记录、备注和配置一起删除，会再确认一次
+owohostctl uninstall -purge     # 连登录入口、权限组、记录、备注和配置一起删除，会再确认一次
 ```
 
 ## 下一步
