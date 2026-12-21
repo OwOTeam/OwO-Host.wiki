@@ -36,8 +36,8 @@
 | `GET /components` | 页面要用的程序是否已安装：`{"components":[{"id","installed","canInstall","packages"}]}`。`vmware` 只检测不安装；其余由特权服务报告，安装见下面的“组件” | 登录 | |
 | `GET /title`、`PUT /title` | 面板标题（读取不需要登录） | 修改：系统·管理 | |
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
-| `GET /settings/listen` | `{"current":[地址…],"port","options":[{"ip","interface","public"}],"max","pending"}` | 系统·查看 | |
-| `POST /settings/listen` | `{"addresses":[地址…],"port"}`：换监听地址（1 到 4 个）或端口，进入 90 秒试用 | 系统·管理 | 验证 |
+| `GET /settings/listen` | `{"current":[地址…],"port","options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
+| `POST /settings/listen` | `{"addresses":[地址…],"port"}`：换监听地址（1 到 4 个本机或局域网地址，公网地址返回 400 `invalid`）或端口，进入 90 秒试用 | 系统·管理 | 验证 |
 | `POST /settings/listen/confirm`、`…/revert` | 保留或撤销新地址 | 系统·管理 | |
 | `GET /settings/vmrest`、`POST /settings/vmrest` | 查看、设置 vmrest 账号 | 系统·查看；设置：系统·管理 | 设置需验证 |
 | `GET /access`、`PUT /access` | 权限组，以及可选的用户和用户组 | 超级 | 修改需验证 |
@@ -120,6 +120,7 @@
 | `POST /forwards/check`、`POST /forwards`、`PUT/DELETE /forwards/{id}` | 预检、添加、修改、删除 | 主机访问·管理 | 验证 |
 | `GET /ddns`、`GET /ddns/zones` | 状态、可选域名 | 主机访问·查看 | |
 | `POST /ddns/check` | 立即检查公网地址 | 主机访问·管理 | |
+| `GET /wireguard/endpoints` | WireGuard 对外地址的候选：`{"choices":[{"address","public","interface","router"}],"default"}`；本机没有公网 IPv4 时会向外查询路由器的公网 IPv4 | 主机访问·查看 | |
 | `PUT/DELETE /ddns/token`、`PUT /ddns/interval`、`POST /ddns/records`、`PUT/DELETE /ddns/records/{id}` | Cloudflare 令牌、检查间隔、记录 | 主机访问·管理 | 验证 |
 
 ## 主机访问（转发给特权服务）
