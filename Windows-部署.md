@@ -111,7 +111,7 @@ New-NetFirewallRule -DisplayName "OwO! Host" -Direction Inbound -Protocol TCP -L
 | 看日志 | `owohostctl logs -n 200`，持续看加 `-f`；文件在 `%LOCALAPPDATA%\OwOHost\logs\owohost.log` |
 | 改配置 | `owohostctl config set <项> <值>`，见[命令参考](owohostctl-命令参考) |
 | 查看或更换登录入口 | `owohostctl entry`，`entry reset` 换一个随机入口 |
-| 开关登录后自启 | `owohostctl autostart on|off`（off 只是禁用计划任务，不删除） |
+| 开关登录后自启 | `owohostctl autostart on\|off`（off 只是禁用计划任务，不删除） |
 | 交互菜单 | `owohostctl` |
 
 停止、重启面板都**不会**影响运行中的虚拟机。

@@ -135,7 +135,7 @@ Linux 上面板配置 `/etc/owohost/env` 只有 root 能读，所以 `owohostctl
 | 看日志 | `sudo owohostctl logs -n 200`，持续看加 `-f` |
 | 改配置 | `sudo owohostctl config set <项> <值>`，见[命令参考](owohostctl-命令参考) |
 | 查看或更换登录入口 | `sudo owohostctl entry`，`entry reset` 换一个随机入口 |
-| 开关开机自启 | `sudo owohostctl autostart on|off` |
+| 开关开机自启 | `sudo owohostctl autostart on\|off` |
 | 交互菜单 | `sudo owohostctl` |
 
 停止、重启面板都**不会**影响运行中的虚拟机：服务设置了 `KillMode=process`，面板退出时不会带走它启动的 `vmrun` 或虚拟机进程。
