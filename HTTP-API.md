@@ -130,6 +130,7 @@
 | 区域 | 路径 | 权限 |
 |---|---|---|
 | WireGuard | `GET /wireguard`；`POST /wireguard/interfaces`（可带 `address6`，网关可带 `lanCidr6`）；`PUT/DELETE /wireguard/interfaces/{name}`（`PUT` 可带 `address6`、`lanCidr6`，空字符串表示去掉）；`POST …/{name}/service`；`POST …/{name}/peers`；`PUT/DELETE …/{name}/peers/{id}`；`POST …/peers/{id}/config`、`…/rotate`；`GET/POST …/{name}/adopt`；`GET …/{name}/diagnose`；`POST …/{name}/repair` | 主机访问·查看；修改：主机访问·管理 |
+| WireGuard 客户端（v0.12 起） | `GET /wireguard` 多了 `clients` 和 `resolvconf`；`POST /wireguard/clients`（手动填写的设置）和 `POST /wireguard/clients/import`（`{"name","config"}`）返回 `{"name","publicKey"}`；`PUT/DELETE /wireguard/clients/{name}`；`POST …/clients/{name}/service`（`{"action":"start"\|"stop"\|"enable"\|"disable"}`）；`POST …/clients/{name}/adopt`；`GET …/clients/{name}/diagnose`。配置里有不接受的字段时 400 `configKey`，`detail` 是字段名；全局隧道 20 秒内没握手 502 `noHandshake`，断开也失败时 `noHandshakeStillUp` | 同上 |
 | 组件（Linux） | `POST /components/{id}/install`（`id`：`wireguard`、`nftables`、`smartmontools`）；用 apt 安装，已装时不做事。未知组件 404 `notFound`，没有 apt 501 `noApt` | 主机访问·管理 |
 | 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members` | 同上 |
 | SSH 证书 | `GET /certs`；`POST /certs/ca`；`POST /certs`；`POST /certs/{serial}/revoke` | 同上 |
