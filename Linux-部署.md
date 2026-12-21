@@ -7,7 +7,7 @@
 | 组件 | 说明 |
 |---|---|
 | `owohost` 服务 | 面板本身，以“虚拟机所属用户”运行，开机自启 |
-| `owohost-vmrest` 服务 | 以同一用户运行 VMware 的 REST 接口 vmrest，只开 Unix 套接字，不开 TCP 端口 |
+| `owohost-vmrest` 服务 | 以同一用户运行 VMware 的 REST 接口 vmrest，只开 Unix 套接字，不开 TCP 端口。没装 Workstation 时被跳过，面板照常运行 |
 | `owohost-guests` 服务 | 关机钩子：宿主机关机或重启前，把仍在运行的虚拟机同时正常关机（最多等 10 分钟） |
 | `owohost-update.path` | 面板下载并验证过更新后，由它以 root 身份安装，网页里不用输 root 密码 |
 | `owohost-admin` 服务 | root 服务，一直运行：核对登录密码；`admin on` 后还做主机访问管理（账户、SSH、WireGuard、防火墙）和 USB 存储 |
@@ -23,7 +23,7 @@
    command -v vmrest vmrun
    ```
 
-   只想要宿主机监控、不管虚拟机，可以不装；但 Linux 上的服务安装只支持接 VMware，这时请用[不安装试用](不安装试用)的方式运行。
+   没装也能照常安装面板（v0.10.5 起）：虚拟机相关页面会隐藏，其余功能正常。面板不会替你装 Workstation，请到博通支持门户下载（[下载说明](https://knowledge.broadcom.com/external/article/344595/downloading-vmware-workstation-pro.html)），自己同意许可后安装，再运行 `sudo owohostctl doctor` 启动 vmrest、设置账号。
 2. **确认能用 sudo。**
 3. **想好虚拟机归谁、放在哪。**
    - 虚拟机所属用户：创建、运行虚拟机的那个 Linux 用户，通常就是你自己。面板和 vmrest 都以这个用户运行，这样才能读写虚拟机文件。

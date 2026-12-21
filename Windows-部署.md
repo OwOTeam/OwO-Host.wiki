@@ -21,7 +21,7 @@
    Test-Path "C:\Program Files (x86)\VMware\VMware Workstation\vmrest.exe"
    ```
 
-   只想要宿主机监控、不管虚拟机，可以不装，安装时数据来源选 `none`。
+   只想要宿主机监控、不管虚拟机，可以不装，安装时数据来源选 `none`。选了 `vmware` 却还没装 Workstation 时，面板也能用，虚拟机相关页面会隐藏；Workstation 要自己到博通支持门户下载并同意许可（[下载说明](https://knowledge.broadcom.com/external/article/344595/downloading-vmware-workstation-pro.html)）。
 2. 用你平时运行虚拟机的那个 Windows 账户登录。面板以这个账户运行，看到的虚拟机也是它的。
 
 ## 2. 安装
