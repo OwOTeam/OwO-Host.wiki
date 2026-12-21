@@ -36,8 +36,8 @@
 | `GET /components` | 页面要用的程序是否已安装：`{"components":[{"id","installed","canInstall","packages"}]}`。`vmware` 只检测不安装；其余由特权服务报告，安装见下面的“组件” | 登录 | |
 | `GET /title`、`PUT /title` | 面板标题（读取不需要登录） | 修改：系统·管理 | |
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
-| `GET /settings/listen` | 当前和可选的监听地址、端口 | 系统·查看 | |
-| `POST /settings/listen` | 换监听地址或端口，进入 90 秒试用 | 系统·管理 | 验证 |
+| `GET /settings/listen` | `{"current":[地址…],"port","options":[{"ip","interface","public"}],"max","pending"}` | 系统·查看 | |
+| `POST /settings/listen` | `{"addresses":[地址…],"port"}`：换监听地址（1 到 4 个）或端口，进入 90 秒试用 | 系统·管理 | 验证 |
 | `POST /settings/listen/confirm`、`…/revert` | 保留或撤销新地址 | 系统·管理 | |
 | `GET /settings/vmrest`、`POST /settings/vmrest` | 查看、设置 vmrest 账号 | 系统·查看；设置：系统·管理 | 设置需验证 |
 | `GET /access`、`PUT /access` | 权限组，以及可选的用户和用户组 | 超级 | 修改需验证 |
@@ -128,7 +128,7 @@
 
 | 区域 | 路径 | 权限 |
 |---|---|---|
-| WireGuard | `GET /wireguard`；`POST /wireguard/interfaces`；`PUT/DELETE /wireguard/interfaces/{name}`；`POST …/{name}/service`；`POST …/{name}/peers`；`PUT/DELETE …/{name}/peers/{id}`；`POST …/peers/{id}/config`、`…/rotate`；`GET/POST …/{name}/adopt`；`GET …/{name}/diagnose`；`POST …/{name}/repair` | 主机访问·查看；修改：主机访问·管理 |
+| WireGuard | `GET /wireguard`；`POST /wireguard/interfaces`（可带 `address6`，网关可带 `lanCidr6`）；`PUT/DELETE /wireguard/interfaces/{name}`（`PUT` 可带 `address6`、`lanCidr6`，空字符串表示去掉）；`POST …/{name}/service`；`POST …/{name}/peers`；`PUT/DELETE …/{name}/peers/{id}`；`POST …/peers/{id}/config`、`…/rotate`；`GET/POST …/{name}/adopt`；`GET …/{name}/diagnose`；`POST …/{name}/repair` | 主机访问·查看；修改：主机访问·管理 |
 | 组件（Linux） | `POST /components/{id}/install`（`id`：`wireguard`、`nftables`、`smartmontools`）；用 apt 安装，已装时不做事。未知组件 404 `notFound`，没有 apt 501 `noApt` | 主机访问·管理 |
 | 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members` | 同上 |
 | SSH 证书 | `GET /certs`；`POST /certs/ca`；`POST /certs`；`POST /certs/{serial}/revoke` | 同上 |

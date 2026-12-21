@@ -25,7 +25,7 @@
 |---|---|
 | `-source none|mock|vmware` | 数据来源；Linux 服务只支持 `vmware` |
 | `-endpoint <地址>` | vmrest 地址；Linux 默认是虚拟机所属用户的 vmrest 套接字，Windows 默认 `http://127.0.0.1:8697` |
-| `-listen <IP>|auto` | 监听地址，默认 `auto` |
+| `-listen <IP>[,<IP>…]\|auto` | 监听地址，最多 4 个，默认 `auto` |
 | `-port <端口>` | 端口，默认 8780 |
 | `-protect <名称>` | 受保护的虚拟机，可重复 |
 | `-host <域名>` | 浏览器可用的额外域名，可重复 |
@@ -54,7 +54,7 @@
 |---|---|---|
 | `source` | 数据来源：`none`、`mock` 或 `vmware` | `vmware` |
 | `endpoint` | vmrest 地址，Linux 上可用 `unix:///` 套接字 | `http://127.0.0.1:8697` |
-| `listen` | 监听的 IP，或 `auto`：默认路由所在的局域网地址；局域网地址改用 HTTPS | `auto` |
+| `listen` | 监听的 IP（多个用逗号分隔），或 `auto`：有公网 IPv4 或 IPv6 地址时用它，否则用局域网地址；本机以外的地址都用 HTTPS | `auto` |
 | `port` | 端口 | `8780` |
 | `update-check` | 是否每 6 小时检测新版本 | `on` / `off` |
 | `vmrun` | vmrun 程序路径 | `/usr/bin/vmrun` |
