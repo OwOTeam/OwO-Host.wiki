@@ -34,6 +34,7 @@
 | `POST /elevate` | 再输一次自己的密码，开启 5 分钟的高权限操作 | 登录 | |
 | `GET /settings` | 设置页需要的信息 | 登录 | |
 | `GET /components` | 页面要用的程序是否已安装：`{"components":[{"id","installed","canInstall","packages"}]}`。`vmware` 只检测不安装；其余由特权服务报告，安装见下面的“组件” | 登录 | |
+| `GET /guide`、`PUT /guide` | 当前账户自己的等级和是否看过新手引导（v0.13 起）：`{"tier":"basic\|standard\|full","done":true}`。错误码 `invalid`、`saveFailed`。只影响界面，不影响接口权限 | 登录 | 不写操作记录 |
 | `GET /title`、`PUT /title` | 面板标题（读取不需要登录） | 修改：系统·管理 | |
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
 | `GET /settings/listen` | `{"current":[地址…],"port","options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
