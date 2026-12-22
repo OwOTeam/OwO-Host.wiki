@@ -1,4 +1,4 @@
-**OwO! Host** 是装在宿主机上的网页管理面板（原名 OwO! VM）。用浏览器查看这台机器的 CPU、内存、磁盘、网卡和硬件，管理 VMware Workstation 虚拟机，管理主机访问（账户、SSH 证书、WireGuard、防火墙、端口转发、动态域名），记录谁做过什么操作，并能安全地从 GitHub 更新自己。
+**OwO! Host** 是装在宿主机上的网页管理面板（原名 OwO! VM）。用浏览器查看这台机器的 CPU、内存、磁盘、网卡和硬件，管理 VMware Workstation 虚拟机，管理主机访问（账户、SSH 证书、WireGuard、内网 DNS、防火墙、端口转发、动态域名），记录谁做过什么操作，并能安全地从 GitHub 更新自己。
 
 ![虚拟机清单](https://raw.githubusercontent.com/OwOTeam/OwO-Host/main/docs/images/vms.png)
 
@@ -26,7 +26,7 @@
 - [首次配置](首次配置)：登录、登录入口、vmrest、受保护名单、局域网访问
 - [虚拟机管理](虚拟机管理)：清单、电源、控制台、新建、自动安装 Windows 11、编辑、快照、克隆、镜像、虚拟网络
 - [宿主机监控](宿主机监控)：概览、设备、USB 存储、系统健康、进程与服务
-- [主机访问](主机访问)：账户、SSH 证书、WireGuard、防火墙、端口转发、动态域名
+- [主机访问](主机访问)：账户、SSH 证书、WireGuard、内网 DNS、防火墙、端口转发、动态域名
 - [告警与通知](告警与通知)：告警种类、webhook、邮件
 - [网页终端](网页终端)：浏览器里的 shell 和 SSH
 - [owohostctl 命令参考](owohostctl-命令参考)

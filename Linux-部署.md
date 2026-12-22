@@ -10,7 +10,7 @@
 | `owohost-vmrest` 服务 | 以同一用户运行 VMware 的 REST 接口 vmrest，只开 Unix 套接字，不开 TCP 端口。没装 Workstation 时被跳过，面板照常运行 |
 | `owohost-guests` 服务 | 关机钩子：宿主机关机或重启前，把仍在运行的虚拟机同时正常关机（最多等 10 分钟） |
 | `owohost-update.path` | 面板下载并验证过更新后，由它以 root 身份安装，网页里不用输 root 密码 |
-| `owohost-admin` 服务 | root 服务，一直运行：核对登录密码；`admin on` 后还做主机访问管理（账户、SSH、WireGuard、防火墙）和 USB 存储 |
+| `owohost-admin` 服务 | root 服务，一直运行：核对登录密码；`admin on` 后还做主机访问管理（账户、SSH、WireGuard、内网 DNS、防火墙）和 USB 存储 |
 | `/usr/local/bin/owohostctl` | 管理工具，安装、启停、配置、体检、更新都用它 |
 
 面板默认端口 8780，只监听局域网地址（可在“设置”页另选，最多 4 个，从不监听公网地址）并强制 HTTPS，藏在登录入口后面。用这台主机的账户登录。
@@ -153,6 +153,6 @@ sudo owohostctl uninstall -purge     # 连登录入口、权限组、记录、�
 
 - [首次配置](首次配置)
 - [虚拟机管理](虚拟机管理)
-- [主机访问](主机访问)：账户、SSH 证书、WireGuard、防火墙、端口转发、动态域名
+- [主机访问](主机访问)：账户、SSH 证书、WireGuard、内网 DNS、防火墙、端口转发、动态域名
 - [升级、回退与迁移](升级回退与迁移)
 - [常见问题](常见问题)

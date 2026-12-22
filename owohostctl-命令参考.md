@@ -72,17 +72,17 @@ vmrest 的账号和密码必须一起设置：只设一半会被拒绝。最省�
 
 | 命令 | 作用 |
 |---|---|
-| `owohostctl update [-yes]` | 从 GitHub 检测、下载、验签并更新面板；Linux 用 `sudo` |
+| `owohostctl update [-yes]` | 从 GitHub 检测、下载、验签，更新面板和 `owohostctl`（v0.14 起）；Linux 用 `sudo` |
 | `owohostctl autoapply on\|off\|status` | 仅 Linux：让面板里的“下载并更新”无需 root 密码完成 |
 | `owohostctl upgrade <owohost 程序>` | 用本地的程序文件替换面板，旧的留作 `.previous` |
-| `owohostctl rollback` | 换回升级前的程序；再运行一次换回来 |
+| `owohostctl rollback` | 把面板和 `owohostctl` 换回升级前的版本；再运行一次换回来 |
 | `owohostctl migrate [owohost 程序]` | 把改名前的 OwO! VM 安装迁移为 OwO! Host；`install`、`upgrade` 会先自动做 |
 
 ## 主机访问
 
 | 命令 | 作用 |
 |---|---|
-| `owohostctl admin on\|off\|status` | 开启主机访问管理：Linux 上是账户、SSH、WireGuard、防火墙和 USB 存储，Windows 上是防火墙。Linux 上特权服务一直运行、负责核对登录密码，`off` 只关掉主机访问管理，不影响登录。Windows 要在管理员终端里执行，面板升级后再运行一次。关闭不撤销已做的修改 |
+| `owohostctl admin on\|off\|status` | 开启主机访问管理：Linux 上是账户、SSH、WireGuard、内网 DNS、防火墙和 USB 存储，Windows 上是防火墙。Linux 上特权服务一直运行、负责核对登录密码，`off` 只关掉主机访问管理，不影响登录。Windows 要在管理员终端里执行，面板升级后再运行一次。关闭不撤销已做的修改 |
 | `owohostctl services list\|add <服务>\|rm <服务>` | 决定面板能启停哪些系统服务，默认一个都不能；只能在宿主机上改，面板自己的服务不能加入 |
 
 ## 面板程序 owohost

@@ -124,7 +124,7 @@ New-NetFirewallRule -DisplayName "OwO! Host" -Direction Inbound -Protocol TCP -L
 owohostctl admin on
 ```
 
-这会安装 `OwOHostAdmin` 服务。**面板升级后要再运行一次**，让服务也换成新程序。主机账户、SSH 证书、WireGuard 和 USB 存储只在 Linux 上提供。登录不需要这个服务。详见[主机访问](主机访问)。
+这会安装 `OwOHostAdmin` 服务。**面板升级后要再运行一次**，让服务也换成新程序。主机账户、SSH 证书、WireGuard、内网 DNS 和 USB 存储只在 Linux 上提供。登录不需要这个服务。详见[主机访问](主机访问)。
 
 ## 卸载
 
