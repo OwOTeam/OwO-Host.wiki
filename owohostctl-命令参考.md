@@ -64,6 +64,7 @@
 | `vmrest-password` | vmrest 密码；不带值时在终端里询问，避免留在命令历史 | |
 | `manage-vmrest` | Windows：由本工具一并启动 vmrest | `on` |
 | `vmrest-path` | Windows：vmrest 程序路径 | `C:\Program Files (x86)\VMware\VMware Workstation\vmrest.exe` |
+| `language` | 告警、邮件，以及读者没有偏好时面板提示的语言：`auto`（跟随系统）、`en` 或 `zh-CN` | `zh-CN` |
 | `terminal` | 网页终端、SSH 连接和密钥管理，只给超级管理员；默认关闭 | `on` |
 
 vmrest 的账号和密码必须一起设置：只设一半会被拒绝。最省事的是 `owohostctl vmrest-setup`。

@@ -87,7 +87,26 @@
 | `GET /hardware` | 硬件概况（主板、处理器、显卡、内存条） | 监控·查看 | |
 | `GET /host/drives` | 硬盘健康、温度和详情（全部计数、SMART 属性表、自检记录） | 监控·查看 | |
 | `GET /host/processes` | 占用最高的进程 | 监控·查看 | |
+| `GET /cockpit` | `{"url"}`：本机 Cockpit 的地址，没有时为空 | 监控·查看 | |
 | `GET /cli` | 命令行手册 | 登录 | |
+
+## 灯光、蜂鸣器、计划任务与节点
+
+| 方法和路径 | 说明 | 权限 | 其他 |
+|---|---|---|---|
+| `GET /rgb` | 灯光设备和当前颜色；OpenRGB 不在时 `available` 为 false | 监控·查看 | |
+| `PUT /rgb/{id}` | `{"action":"off"}`、`{"action":"color","color":"#rrggbb"}` 或 `{"action":"mode","mode":"名称"}` | 主机访问·管理 | 验证 |
+| `PUT /rgb/alert` | 告警联动：`{"enabled","color","level"}`，`level` 是 `critical` 或 `warning` | 主机访问·管理 | 验证 |
+| `GET /buzzer`、`PUT /buzzer`、`POST /buzzer/test` | 蜂鸣器设置、保存、试听 | 系统·查看；写入：系统·管理 | 写入需验证 |
+| `GET /schedules` | 计划任务和上次运行的结果 | 虚拟机·查看 | |
+| `POST /schedules`、`PUT/DELETE /schedules/{id}` | 任务：`name`、`kind`（`vm` 或 `wol`）、`vmId` 和 `action`，或 `mac`；`at`、`days`、`enabled`；受保护的虚拟机带 `confirm` | 虚拟机·管理 | 验证 |
+| `POST /schedules/wake` | `{"mac"}`，立即发送唤醒包 | 虚拟机·管理 | 验证 |
+| `GET /peers` | 本面板、已配对的节点和状态、留言、发现的面板 | 系统·查看 | |
+| `POST /peers/code`、`POST /peers`、`DELETE /peers/{id}` | 生成配对码、配对（`{"url","code"}`）、取消配对 | 系统·管理 | 验证 |
+| `POST /peers/{id}/messages`、`POST /peers/read` | 留言、标为已读 | 系统·管理 | |
+| `POST /backups/delete` | 删除面板的一份备份：`{"id","password"}` | 系统·管理 | 每次都要密码 |
+
+节点之间互相调用的接口在 `/peer/v1/` 下（`pair`、`status`、`messages`），用配对时交换的令牌，不走浏览器的登录；没有有效令牌时一律 404。
 
 ## 记录、告警与更新
 
@@ -96,6 +115,7 @@
 | `GET /operations?vm=&limit=` | 操作记录，`limit` 最大 500、默认 100，`vm` 只看一台；每条带 `user` | 虚拟机·查看 | |
 | `GET /alerts` | 当前告警、渠道状态、历史 | 监控·查看 | |
 | `POST /alerts/test` | 向所有渠道发测试消息 | 系统·管理 | |
+| `GET /alerts/thresholds`、`PUT /alerts/thresholds` | 性能阈值，整体读取和替换：`{"schemaVersion","host","vms"}`，每条规则 `{"enabled","value","duration","severity"}` | 系统·查看；修改：系统·管理 | |
 | `GET /alerts/notices`、`PUT /alerts/notices` | 哪些通知也发到告警渠道（USB 接入和移除） | 系统·查看；修改：系统·管理 | |
 | `GET /alerts/email`、`PUT /alerts/email`、`POST /alerts/email/test` | 邮件设置、保存、试发 | 系统·查看；写入：系统·管理 | |
 | `GET /update` | 版本信息 | 系统·查看 | |
@@ -136,6 +156,10 @@
 | WireGuard 客户端（v0.12 起） | `GET /wireguard` 多了 `clients` 和 `resolvconf`；`POST /wireguard/clients`（手动填写的设置）和 `POST /wireguard/clients/import`（`{"name","config"}`）返回 `{"name","publicKey"}`；`PUT/DELETE /wireguard/clients/{name}`；`POST …/clients/{name}/service`（`{"action":"start"\|"stop"\|"enable"\|"disable"}`）；`POST …/clients/{name}/adopt`；`GET …/clients/{name}/diagnose`。配置里有不接受的字段时 400 `configKey`，`detail` 是字段名；全局隧道 20 秒内没握手 502 `noHandshake`，断开也失败时 `noHandshakeStillUp` | 同上 |
 | 内网 DNS（Linux，v0.14 起） | `GET /dns`（设置、记录和状态）；`PUT /dns`（`{"enabled","interfaces":[{"name","clientDns"}],"suffix","upstreams"}`，停用只需 `{"enabled":false}`）；`POST /dns/records`（`{"records":[…]}`，一条或多条，每条 `name`、`address`、`address6`、`below`、`comment`、`group`、`enabled`）；`PUT/DELETE /dns/records/{name}`；`GET /dns/diagnose`，带 `?name=` 时只查询一个域名。53 端口被占用时 `dnsPortTaken`，改动后不能工作并已恢复时 `dnsFailed` | 同上 |
 | 内网 DNS 分组（v0.15 起） | `POST /dns/groups`（`{"name","names"}`）；`PUT /dns/groups/{name}`（`name` 改名，`names` 是组内全部记录，`enabled` 整组启停，没写的不变）；`DELETE /dns/groups/{name}`（解散，记录保留） | 同上 |
+| 系统日志（Linux） | `GET /logs/{kind}`，`kind` 是 `ssh`、`sudo`、`sessions`、`system`、`kernel`、`packages`、`boots`；查询参数 `range`、`priority`、`unit`、`q` | 主机访问·查看 |
+| 存储清理（Linux） | `GET /cleanup`；`POST /cleanup/{id}` 清理一类 | 主机访问·查看；清理：主机访问·管理 |
+| Cockpit（Linux） | `GET /cockpit`；`POST /cockpit/install` | 同上 |
+| 备份（Linux） | `GET /backups`；删除走上面的 `POST /api/v1/backups/delete` | 系统·查看 |
 | 组件（Linux） | `POST /components/{id}/install`（`id`：`wireguard`、`dnsmasq`、`nftables`、`smartmontools`）；用 apt 安装，已装时不做事。未知组件 404 `notFound`，没有 apt 501 `noApt` | 主机访问·管理 |
 | 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members` | 同上 |
 | SSH 证书 | `GET /certs`；`POST /certs/ca`；`POST /certs`；`POST /certs/{serial}/revoke` | 同上 |
