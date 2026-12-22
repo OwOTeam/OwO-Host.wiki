@@ -53,14 +53,15 @@
 | `POST /vms/{id}/power` | 电源操作 | 虚拟机·操作 | 确认名 |
 | `GET /vms/{id}/console` | `{"enabled","running"}`：控制台是否开启、虚拟机是否在运行 | 虚拟机·操作 | |
 | `GET /vms/{id}/console/ws` | 控制台的 WebSocket，二进制帧是 VNC 数据。打不开时 409 `consoleOff`、`notRunning`，或 502 `unreachable`、`authFailed` | 虚拟机·操作 | |
+| `PUT /vms/{id}/console/size` | 改客户机的分辨率（v0.16 起）：`{"width","height"}`，宽 320–7680、高 200–4320。错误码：400 `invalidSize`，409 `noTools`（客户机没有 VMware Tools 或还没启动）、`notRunning`，501 `unsupported`（没有 `vmcli`），502 `screenFailed` | 虚拟机·操作 | 不写操作记录 |
 | `PUT /vms/{id}/note` | 写备注 | 虚拟机·操作 | |
 | `PUT /vms/{id}/group` | 把虚拟机移到某个分类 | 虚拟机·操作 | |
 | `POST /groups`、`PUT/DELETE /groups/{id}` | 新建、改名、删除分类 | 虚拟机·管理 | |
 | `GET /manage` | 能否新建、虚拟机目录、镜像目录 | 虚拟机·查看 | |
-| `POST /vms` | 新建虚拟机 | 虚拟机·管理 | |
+| `POST /vms` | 新建虚拟机。Windows 11 必须带 `"acknowledged":true`，表示用户已了解没有 TPM 的影响，否则 400 `limitsNotAccepted`；再带 `"windows":{"edition","user"}` 就自动安装（v0.16 起）。虚拟机已创建但没能开机时，回应里有 `startError` | 虚拟机·管理 | |
 | `DELETE /vms/{id}` | 删除虚拟机 | 虚拟机·管理 | 确认名 |
 | `GET/POST /vms/{id}/clone` | 克隆进度、开始克隆（202） | 虚拟机·查看；开始：虚拟机·管理 | |
-| `POST /vms/{id}/maintenance` | 维护操作（升级虚拟硬件、安装 VMware Tools、整理磁盘等） | 虚拟机·管理 | 确认名 |
+| `POST /vms/{id}/maintenance` | 维护操作（升级虚拟硬件、安装 VMware Tools、整理磁盘等）。安装 VMware Tools 在光盘放进光驱后就返回，不等客户机里装完 | 虚拟机·管理 | 确认名 |
 | `POST /vms/register` | 登记已有虚拟机（`.vmx` 必须在虚拟机目录里） | 虚拟机·管理 | |
 | `GET/POST /vms/{id}/config` | 读取、修改硬件配置（包括网页控制台开关） | 虚拟机·查看；修改：虚拟机·管理 | 确认名 |
 | `GET /vms/{id}/snapshots` | 快照列表 | 虚拟机·查看 | |
@@ -71,6 +72,7 @@
 | 方法和路径 | 说明 | 权限 | 其他 |
 |---|---|---|---|
 | `GET /images`、`PUT /images/{name}`、`DELETE /images/{name}` | 系统镜像列表、上传、删除 | 虚拟机·查看；上传、删除：虚拟机·管理 | |
+| `GET /images/{name}/windows` | 镜像里的 Windows 11 版本（v0.16 起）：`editions`（`index`、`name`、`id`）、`language`、`build`。不是 x64 的 Windows 11 时 422 `notWindows11` | 虚拟机·管理 | |
 | `GET /places`、`PUT /places` | 新虚拟机存放位置 | 虚拟机·查看；修改：虚拟机·管理 | 修改需验证 |
 | `GET /networks` | VMnet 列表 | 虚拟机·查看 | |
 | `PUT/DELETE /networks/{vmnet}/forwards/{protocol}/{port}` | NAT 网络的端口转发 | 虚拟机·管理 | |
