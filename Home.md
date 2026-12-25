@@ -3,7 +3,7 @@
 ![虚拟机清单](https://raw.githubusercontent.com/OwOTeam/OwO-Host/main/docs/images/vms.png)
 
 - 支持 **Linux**（systemd）和 **Windows** x64，单个程序，网页已内嵌。
-- 没有 VMware 也能用：宿主机监控独立工作。
+- VMware Workstation 可装可不装：没装时只隐藏虚拟机相关页面，其他功能照常使用。
 - 用宿主机的账户登录，权限组按板块授权；面板藏在登录入口后面，局域网访问强制 HTTPS。
 - 面板停止、升级都不影响运行中的虚拟机。
 - 以 [AGPL-3.0](https://github.com/OwOTeam/OwO-Host/blob/main/LICENSE) 开源。

@@ -15,13 +15,13 @@
 
 ## 1. 准备
 
-1. 装好 **VMware Workstation Pro**，默认路径下应有 `vmrest.exe` 和 `vmrun.exe`：
+1. 可选：装好 **VMware Workstation Pro**，管理虚拟机才需要。默认路径下应有 `vmrest.exe` 和 `vmrun.exe`：
 
    ```powershell
    Test-Path "C:\Program Files (x86)\VMware\VMware Workstation\vmrest.exe"
    ```
 
-   只想要宿主机监控、不管虚拟机，可以不装，安装时数据来源选 `none`。选了 `vmware` 却还没装 Workstation 时，面板也能用，虚拟机相关页面会隐藏；Workstation 要自己到博通支持门户下载并同意许可（[下载说明](https://knowledge.broadcom.com/external/article/344595/downloading-vmware-workstation-pro.html)）。
+   只想要宿主机监控、不管虚拟机，可以不装，安装时数据来源选 `none`。选了 `vmware` 却还没装 Workstation 时，面板也能用，虚拟机相关页面会隐藏；Workstation 要自己到博通支持门户下载并同意许可（[下载说明](https://knowledge.broadcom.com/external/article/344595/downloading-vmware-workstation-pro.html)），装好后再运行一次安装命令。
 2. 用你平时运行虚拟机的那个 Windows 账户登录。面板以这个账户运行，看到的虚拟机也是它的。
 
 ## 2. 安装
@@ -66,7 +66,7 @@ owohostctl vmrest-setup
 
 它询问账号和密码（输两次），检查是否符合 vmrest 的规则（**8 到 12 位，含大写字母、小写字母、数字和符号**），写进 vmrest，同时保存到面板配置，再重启面板。加了 `-manage-vmrest` 时 vmrest 随之重启；没加时它会提醒你手动重启 vmrest，新账号才生效。
 
-也可以登录面板后，在“设置”页的 vmrest 账号部分完成。
+也可以登录面板后，在“设置 → 危险区域”的“vmrest 账号”里完成（要用“完整”等级）。
 
 ## 4. 让面板列出虚拟机
 
@@ -132,6 +132,10 @@ owohostctl admin on
 owohostctl uninstall            # 保留数据
 owohostctl uninstall -purge     # 连登录入口、权限组、记录、备注和配置一起删除，会再确认一次
 ```
+
+- 卸载会一并删除防火墙服务。用过 `owohostctl admin on` 的，要在“以管理员身份运行”的终端里卸载。
+- 在面板里设的防火墙规则继续生效。要改就到“Windows Defender 防火墙”里，找名称以“OwO! Host”开头的规则。
+- Windows 不能删除正在运行的程序，所以卸载用的 `owohostctl.exe` 会移到你的临时目录，位置见输出。
 
 ## 下一步
 

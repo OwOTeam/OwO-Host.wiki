@@ -17,13 +17,13 @@
 
 ## 1. 准备
 
-1. **装好 VMware Workstation**，确认 `vmrest` 和 `vmrun` 能找到：
+1. **可选：装好 VMware Workstation**，管理虚拟机才需要。确认 `vmrest` 和 `vmrun` 能找到：
 
    ```sh
    command -v vmrest vmrun
    ```
 
-   没装也能照常安装面板（v0.10.5 起）：虚拟机相关页面会隐藏，其余功能正常。面板不会替你装 Workstation，请到博通支持门户下载（[下载说明](https://knowledge.broadcom.com/external/article/344595/downloading-vmware-workstation-pro.html)），自己同意许可后安装，再运行 `sudo owohostctl doctor` 启动 vmrest、设置账号。
+   没装也能照常安装面板：安装时不写 `-vm-dir`，也不用设 vmrest 账号，虚拟机相关页面会隐藏，其余功能正常。面板不会替你装 Workstation，请到博通支持门户下载（[下载说明](https://knowledge.broadcom.com/external/article/344595/downloading-vmware-workstation-pro.html)），自己同意许可后安装，再运行一次 `sudo owohostctl install -vm-dir <虚拟机所在目录>` 补全，然后设置 vmrest 账号。
 2. **确认能用 sudo。**
 3. **想好虚拟机归谁、放在哪。**
    - 虚拟机所属用户：创建、运行虚拟机的那个 Linux 用户，通常就是你自己。面板和 vmrest 都以这个用户运行，这样才能读写虚拟机文件。
@@ -51,9 +51,9 @@
    sudo ./owohostctl install -vm-user <虚拟机所属用户> -vm-dir <虚拟机目录>
    ```
 
-   - `-vm-dir` 可以写多次，例如 `-vm-dir /srv/vms -vm-dir /data/vms`。
+   - `-vm-dir` 可以写多次，例如 `-vm-dir /srv/vms -vm-dir /data/vms`；没装 Workstation 就不写。
    - 省略 `-vm-user` 时用执行 `sudo` 的那个用户。
-   - 安装过程中会问“需要输入名称确认才能关机的虚拟机”，可以直接回车，以后再加。
+   - 装了 Workstation 时会问“需要输入名称确认才能关机的虚拟机”，可以直接回车，以后再加。
    - 最后启动面板并打印带登录入口的地址，例如 `https://192.168.1.10:8780/k3f9x2ab`。
 
 ### 方式 B：从源码一键部署
@@ -74,7 +74,7 @@ scripts/deploy-linux.sh -vm-dir /srv/vms
 4. 运行 `sudo owohostctl install`，脚本后面的参数原样传给它；
 5. 运行 `sudo owohostctl doctor` 体检。
 
-以后更新只需 `git pull` 再运行 `scripts/deploy-linux.sh`，不用再带参数：重新安装会沿用上次的用户和目录，配置和数据都保留。
+以后更新只需 `git pull` 再运行 `scripts/deploy-linux.sh`，不用再带参数：重新安装会沿用上次的用户、目录和自启设置，配置和数据都保留，正在运行的面板会重启。
 
 > 如果终端提示“缺少 npm”，说明当前 shell 的 `PATH` 里没有 npm。装好 Node.js，或把 npm 所在目录加进 `PATH` 再运行。
 
@@ -94,7 +94,7 @@ sudo owohostctl vmrest-setup
 4. 把同一个账号保存到面板配置；
 5. 重启 `owohost-vmrest` 和 `owohost`，运行中的虚拟机不受影响。
 
-也可以登录面板后，在“设置”页的 vmrest 账号部分完成同样的事。
+也可以登录面板后，在“设置 → 危险区域”的“vmrest 账号”里完成同样的事（要用“完整”等级）。
 
 ## 4. 让面板列出虚拟机
 
@@ -146,6 +146,10 @@ Linux 上面板配置 `/etc/owohost/env` 只有 root 能读，所以 `owohostctl
 sudo owohostctl uninstall            # 保留数据，以后重装可以接着用
 sudo owohostctl uninstall -purge     # 连登录入口、权限组、记录、备注和配置一起删除，会再确认一次
 ```
+
+> **`-purge` 会永久删除 `/var/lib/owohost-admin`**，里面有 SSH 证书颁发机构的密钥、签发记录和面板的 WireGuard 记录。还要用它们时，先[备份](备份与恢复)。不带 `-purge` 时，这个目录会保留。
+
+两种情况都不删除 `/etc/wireguard`；WireGuard、防火墙和内网 DNS 按现有设置继续运行。
 
 卸载会停用并删除面板的服务和程序。`owohost-guests` 只停用、**不停止**：停止它会立即把所有运行中的虚拟机关机。
 

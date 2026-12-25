@@ -34,10 +34,10 @@
 | `POST /elevate` | 再输一次自己的密码，开启 5 分钟的高权限操作 | 登录 | |
 | `GET /settings` | 设置页需要的信息 | 登录 | |
 | `GET /components` | 页面要用的程序是否已安装：`{"components":[{"id","installed","canInstall","packages"}]}`。`vmware` 只检测不安装；其余由特权服务报告，安装见下面的“组件” | 登录 | |
-| `GET /guide`、`PUT /guide` | 当前账户自己的等级和是否看过新手引导（v0.13 起）：`{"tier":"basic\|standard\|full","done":true}`。错误码 `invalid`、`saveFailed`。只影响界面，不影响接口权限 | 登录 | 不写操作记录 |
+| `GET /guide`、`PUT /guide` | 当前账户自己的等级和看过的提示（v0.13 起）：`{"tier":"basic\|standard\|full","done","ignoreVmware","lookSeen"}`。`done` 是看过新手引导，`ignoreVmware` 是不再提醒没装 VMware（v0.17 起），`lookSeen` 是看过新界面说明（v0.18 起）。`PUT` 只改带上的字段。错误码 `invalid`、`saveFailed`。只影响界面，不影响接口权限 | 登录 | 不写操作记录 |
 | `GET /title`、`PUT /title` | 面板标题（读取不需要登录） | 修改：系统·管理 | |
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
-| `GET /settings/listen` | `{"current":[地址…],"port","options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
+| `GET /settings/listen` | `{"current":[地址…],"port","waiting":[还打不开的地址…],"options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
 | `POST /settings/listen` | `{"addresses":[地址…],"port"}`：换监听地址（1 到 4 个本机或局域网地址，公网地址返回 400 `invalid`）或端口，进入 90 秒试用 | 系统·管理 | 验证 |
 | `POST /settings/listen/confirm`、`…/revert` | 保留或撤销新地址 | 系统·管理 | |
 | `GET /settings/vmrest`、`POST /settings/vmrest` | 查看、设置 vmrest 账号 | 系统·查看；设置：系统·管理 | 设置需验证 |
@@ -56,16 +56,16 @@
 | `PUT /vms/{id}/console/size` | 改客户机的分辨率（v0.16 起）：`{"width","height"}`，宽 320–7680、高 200–4320。错误码：400 `invalidSize`，409 `noTools`（客户机没有 VMware Tools 或还没启动）、`notRunning`，501 `unsupported`（没有 `vmcli`），502 `screenFailed` | 虚拟机·操作 | 不写操作记录 |
 | `PUT /vms/{id}/note` | 写备注 | 虚拟机·操作 | |
 | `PUT /vms/{id}/group` | 把虚拟机移到某个分类 | 虚拟机·操作 | |
-| `POST /groups`、`PUT/DELETE /groups/{id}` | 新建、改名、删除分类 | 虚拟机·管理 | |
+| `POST /groups`、`PUT/DELETE /groups/{id}` | 新建、改名、删除分类 | 虚拟机·操作 | |
 | `GET /manage` | 能否新建、虚拟机目录、镜像目录 | 虚拟机·查看 | |
 | `POST /vms` | 新建虚拟机。Windows 11 必须带 `"acknowledged":true`，表示用户已了解没有 TPM 的影响，否则 400 `limitsNotAccepted`；再带 `"windows":{"edition","user"}` 就自动安装（v0.16 起）。虚拟机已创建但没能开机时，回应里有 `startError` | 虚拟机·管理 | |
-| `DELETE /vms/{id}` | 删除虚拟机 | 虚拟机·管理 | 确认名 |
+| `DELETE /vms/{id}` | 删除虚拟机。还有链接克隆在用时 409 `hasClones`，`clones` 是它们的名称 | 虚拟机·管理 | 确认名 |
 | `GET/POST /vms/{id}/clone` | 克隆进度、开始克隆（202） | 虚拟机·查看；开始：虚拟机·管理 | |
-| `POST /vms/{id}/maintenance` | 维护操作（升级虚拟硬件、安装 VMware Tools、整理磁盘等）。安装 VMware Tools 在光盘放进光驱后就返回，不等客户机里装完 | 虚拟机·管理 | 确认名 |
+| `GET/POST /vms/{id}/maintenance` | 维护的进度；开始维护（升级虚拟硬件、安装 VMware Tools、整理或压缩磁盘）。整理和压缩返回 202，在后台进行（v0.17 起）。安装 VMware Tools 在光盘放进光驱后就返回，不等客户机里装完 | 虚拟机·查看；开始：虚拟机·管理 | 确认名 |
 | `POST /vms/register` | 登记已有虚拟机（`.vmx` 必须在虚拟机目录里） | 虚拟机·管理 | |
-| `GET/POST /vms/{id}/config` | 读取、修改硬件配置（包括网页控制台开关） | 虚拟机·查看；修改：虚拟机·管理 | 确认名 |
+| `GET/POST /vms/{id}/config` | 读取、修改硬件配置（包括网页控制台开关）。含磁盘扩容时返回 202，进度见 `…/maintenance` | 虚拟机·查看；修改：虚拟机·管理 | 确认名 |
 | `GET /vms/{id}/snapshots` | 快照列表 | 虚拟机·查看 | |
-| `POST /vms/{id}/snapshots`、`…/snapshots/revert`、`…/snapshots/delete` | 拍快照、恢复、删除（202） | 虚拟机·管理 | 恢复、删除要确认名 |
+| `POST /vms/{id}/snapshots`、`…/snapshots/revert`、`…/snapshots/delete` | 拍快照、恢复、删除（202）。还有链接克隆在用的快照不能删除：409 `hasClones` | 虚拟机·管理 | 恢复、删除要确认名 |
 
 ## 镜像、目录与虚拟网络
 
@@ -75,7 +75,7 @@
 | `GET /images/{name}/windows` | 镜像里的 Windows 11 版本（v0.16 起）：`editions`（`index`、`name`、`id`）、`language`、`build`。不是 x64 的 Windows 11 时 422 `notWindows11` | 虚拟机·管理 | |
 | `GET /places`、`PUT /places` | 新虚拟机存放位置 | 虚拟机·查看；修改：虚拟机·管理 | 修改需验证 |
 | `GET /networks` | VMnet 列表 | 虚拟机·查看 | |
-| `PUT/DELETE /networks/{vmnet}/forwards/{protocol}/{port}` | NAT 网络的端口转发 | 虚拟机·管理 | |
+| `PUT/DELETE /networks/{vmnet}/forwards/{protocol}/{port}` | NAT 网络的端口转发。端口已有转发时 409 `exists`，带 `"replace":true` 才替换（v0.17 起） | 虚拟机·管理 | |
 
 ## 宿主机
 
@@ -103,6 +103,7 @@
 | `POST /schedules/wake` | `{"mac"}`，立即发送唤醒包 | 虚拟机·管理 | 验证 |
 | `GET /peers` | 本面板、已配对的节点和状态、留言、发现的面板 | 系统·查看 | |
 | `POST /peers/code`、`POST /peers`、`DELETE /peers/{id}` | 生成配对码、配对（`{"url","code"}`）、取消配对 | 系统·管理 | 验证 |
+| `POST /peers/{id}/certificate` | 接受节点的新证书（v0.17 起）：`{"fingerprint","password"}`；不是正在等待确认的证书时 409 `certChanged` | 系统·管理 | 每次都要密码 |
 | `POST /peers/{id}/messages`、`POST /peers/read` | 留言、标为已读 | 系统·管理 | |
 | `POST /backups/delete` | 删除面板的一份备份：`{"id","password"}` | 系统·管理 | 每次都要密码 |
 
@@ -160,8 +161,8 @@
 | 存储清理（Linux） | `GET /cleanup`；`POST /cleanup/{id}` 清理一类 | 主机访问·查看；清理：主机访问·管理 |
 | Cockpit（Linux） | `GET /cockpit`；`POST /cockpit/install` | 同上 |
 | 备份（Linux） | `GET /backups`；删除走上面的 `POST /api/v1/backups/delete` | 系统·查看 |
-| 组件（Linux） | `POST /components/{id}/install`（`id`：`wireguard`、`dnsmasq`、`nftables`、`smartmontools`）；用 apt 安装，已装时不做事。未知组件 404 `notFound`，没有 apt 501 `noApt` | 主机访问·管理 |
-| 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members` | 同上 |
+| 组件（Linux） | `POST /components/{id}/install`（`id`：`wireguard`、`dnsmasq`、`nftables`、`smartmontools`）；用 apt 安装，已装时不做事。未知组件 404 `notFound`，没有 apt 501 `noApt`，已有别的软件包任务 409 `packagesBusy` | 主机访问·管理 |
+| 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members`。改能使用 sudo 的账户要带 `current`（它自己的当前密码，v0.17 起），否则返回 `sudoPassword`、`sudoWrongPassword`、`sudoNoPassword` 或 `sudoLocked`；签发证书同样 | 同上 |
 | SSH 证书 | `GET /certs`；`POST /certs/ca`；`POST /certs`；`POST /certs/{serial}/revoke` | 同上 |
 | 防火墙 | `GET /firewall`；`PUT /firewall`（开始 90 秒试用）；`POST /firewall/confirm`、`/firewall/revert` | 同上 |
 | USB 存储（Linux） | `GET /usb`；`POST /usb/mount`、`/usb/unmount`、`/usb/eject` | 监控·查看；挂载、卸载、弹出：监控·操作 |
