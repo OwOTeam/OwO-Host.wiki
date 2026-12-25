@@ -35,6 +35,9 @@
 | `GET /settings` | 设置页需要的信息 | 登录 | |
 | `GET /components` | 页面要用的程序是否已安装：`{"components":[{"id","installed","canInstall","packages"}]}`。`vmware` 只检测不安装；其余由特权服务报告，安装见下面的“组件” | 登录 | |
 | `GET /guide`、`PUT /guide` | 当前账户自己的等级和看过的提示（v0.13 起）：`{"tier":"basic\|standard\|full","done","ignoreVmware","lookSeen"}`。`done` 是看过新手引导，`ignoreVmware` 是不再提醒没装 VMware（v0.17 起），`lookSeen` 是看过新界面说明（v0.18 起）。`PUT` 只改带上的字段。错误码 `invalid`、`saveFailed`。只影响界面，不影响接口权限 | 登录 | 不写操作记录 |
+| `GET /overview` | 当前账户自己的概览（v0.19 起）：`{"widgets":null 或 [{"id","size"}],"devices":[{"name","mac"}]}`。`widgets` 为 `null` 表示默认布局；`size` 是 `narrow`、`half` 或 `full` | 登录 | |
+| `PUT /overview/layout` | `{"widgets":null 或 […]}`，最多 40 个，空列表是空页面。返回同 `GET /overview`；错误码 `invalid`、`saveFailed` | 登录 | 不写操作记录 |
+| `PUT /overview/devices` | `{"devices":[…]}`，概览里的唤醒设备，最多 50 台。返回和错误码同上 | 登录 | 不写操作记录 |
 | `GET /title`、`PUT /title` | 面板标题（读取不需要登录） | 修改：系统·管理 | |
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
 | `GET /settings/listen` | `{"current":[地址…],"port","waiting":[还打不开的地址…],"options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
@@ -98,7 +101,7 @@
 | `PUT /rgb/{id}` | `{"action":"off"}`、`{"action":"color","color":"#rrggbb"}` 或 `{"action":"mode","mode":"名称"}` | 主机访问·管理 | 验证 |
 | `PUT /rgb/alert` | 告警联动：`{"enabled","color","level"}`，`level` 是 `critical` 或 `warning` | 主机访问·管理 | 验证 |
 | `GET /buzzer`、`PUT /buzzer`、`POST /buzzer/test` | 蜂鸣器设置、保存、试听 | 系统·查看；写入：系统·管理 | 写入需验证 |
-| `GET /schedules` | 计划任务和上次运行的结果 | 虚拟机·查看 | |
+| `GET /schedules` | 计划任务和上次运行的结果：`{"tasks":[…],"now","next":{"<任务 ID>":"<时间>"}}`。`next` 是下次开始的时间，暂停的任务没有；`now` 和 `next` 带宿主机的时区（v0.19 起） | 虚拟机·查看 | |
 | `POST /schedules`、`PUT/DELETE /schedules/{id}` | 任务：`name`、`kind`（`vm` 或 `wol`）、`vmId` 和 `action`，或 `mac`；`at`、`days`、`enabled`；受保护的虚拟机带 `confirm` | 虚拟机·管理 | 验证 |
 | `POST /schedules/wake` | `{"mac"}`，立即发送唤醒包 | 虚拟机·管理 | 验证 |
 | `GET /peers` | 本面板、已配对的节点和状态、留言、发现的面板 | 系统·查看 | |
