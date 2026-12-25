@@ -35,9 +35,15 @@
 | `GET /settings` | 设置页需要的信息 | 登录 | |
 | `GET /components` | 页面要用的程序是否已安装：`{"components":[{"id","installed","canInstall","packages"}]}`。`vmware` 只检测不安装；其余由特权服务报告，安装见下面的“组件” | 登录 | |
 | `GET /guide`、`PUT /guide` | 当前账户自己的等级和看过的提示（v0.13 起）：`{"tier":"basic\|standard\|full","done","ignoreVmware","lookSeen"}`。`done` 是看过新手引导，`ignoreVmware` 是不再提醒没装 VMware（v0.17 起），`lookSeen` 是看过新界面说明（v0.18 起）。`PUT` 只改带上的字段。错误码 `invalid`、`saveFailed`。只影响界面，不影响接口权限 | 登录 | 不写操作记录 |
-| `GET /overview` | 当前账户自己的概览（v0.19 起）：`{"widgets":null 或 [{"id","size"}],"devices":[{"name","mac"}]}`。`widgets` 为 `null` 表示默认布局；`size` 是 `narrow`、`half` 或 `full` | 登录 | |
+| `GET /overview` | 当前账户自己的概览（v0.19 起）：`{"widgets":null 或 [{"id","size"}],"devices":[{"name","mac"}]}`。`widgets` 为 `null` 表示默认布局；`size` 是 `narrow`、`half` 或 `full`。v0.20 起还可能有 `look`、`lookAt`（同步的外观和改动时间）、`from`（布局来自哪台面板）；超级管理员另有 `nodes`（已配对的面板和同步状态：`id`、`name`、`online`、`auto`、`look`、`devices`、`problem`、`at`）和 `previous`（可以换回的布局：`from`、`at`） | 登录 | |
 | `PUT /overview/layout` | `{"widgets":null 或 […]}`，最多 40 个，空列表是空页面。返回同 `GET /overview`；错误码 `invalid`、`saveFailed` | 登录 | 不写操作记录 |
 | `PUT /overview/devices` | `{"devices":[…]}`，概览里的唤醒设备，最多 50 台。返回和错误码同上 | 登录 | 不写操作记录 |
+| `PUT /overview/look` | `{"theme","style","lang","adapter"}`，要同步的外观（v0.20 起） | 登录 | 不写操作记录 |
+| `POST /overview/sync` | 马上和已同步的面板比较一次，最多等 4 秒（v0.20 起）。返回同 `GET /overview` | 超级 | 不写操作记录 |
+| `PUT /overview/sync/{id}` | 打开和一台面板的自动同步，或修改同步的内容（v0.20 起）：`{"look","devices","use"}`，`use` 为空、`mine` 或 `theirs`。两边不同而没写 `use` 时 409 `differs`，带 `mineAt`、`theirsAt` | 超级 | |
+| `DELETE /overview/sync/{id}` | 关闭自动同步，两边都停（v0.20 起） | 超级 | |
+| `POST /overview/sync/{id}` | 只复制一次（v0.20 起）：`{"look","devices","to"}`，`to` 为 `true` 时复制到对方，否则从对方复制 | 超级 | |
+| `POST /overview/undo` | 换回被对方替换的布局（v0.20 起） | 超级 | 不写操作记录 |
 | `GET /title`、`PUT /title` | 面板标题（读取不需要登录） | 修改：系统·管理 | |
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
 | `GET /settings/listen` | `{"current":[地址…],"port","waiting":[还打不开的地址…],"options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
@@ -45,6 +51,8 @@
 | `POST /settings/listen/confirm`、`…/revert` | 保留或撤销新地址 | 系统·管理 | |
 | `GET /settings/vmrest`、`POST /settings/vmrest` | 查看、设置 vmrest 账号 | 系统·查看；设置：系统·管理 | 设置需验证 |
 | `GET /access`、`PUT /access` | 权限组，以及可选的用户和用户组 | 超级 | 修改需验证 |
+
+同步概览的错误码：`noAccount`（对方没有同名的超级管理员）、`outdated`（对方版本太旧）、`unreached`（没有应答）、`notLinked`、`notFound`、`differs`、`syncInvalid`、`saveFailed`。
 
 ## 虚拟机
 
@@ -110,7 +118,7 @@
 | `POST /peers/{id}/messages`、`POST /peers/read` | 留言、标为已读 | 系统·管理 | |
 | `POST /backups/delete` | 删除面板的一份备份：`{"id","password"}` | 系统·管理 | 每次都要密码 |
 
-节点之间互相调用的接口在 `/peer/v1/` 下（`pair`、`status`、`messages`），用配对时交换的令牌，不走浏览器的登录；没有有效令牌时一律 404。
+节点之间互相调用的接口在 `/peer/v1/` 下（`pair`、`status`、`messages`，v0.20 起还有 `overview`），用配对时交换的令牌，不走浏览器的登录；没有有效令牌时一律 404。
 
 ## 记录、告警与更新
 
