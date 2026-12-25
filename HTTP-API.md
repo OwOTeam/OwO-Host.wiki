@@ -35,7 +35,7 @@
 | `GET /settings` | 设置页需要的信息 | 登录 | |
 | `GET /components` | 页面要用的程序是否已安装：`{"components":[{"id","installed","canInstall","packages"}]}`。`vmware` 只检测不安装；其余由特权服务报告，安装见下面的“组件” | 登录 | |
 | `GET /guide`、`PUT /guide` | 当前账户自己的等级和看过的提示（v0.13 起）：`{"tier":"basic\|standard\|full","done","ignoreVmware","lookSeen"}`。`done` 是看过新手引导，`ignoreVmware` 是不再提醒没装 VMware（v0.17 起），`lookSeen` 是看过新界面说明（v0.18 起）。`PUT` 只改带上的字段。错误码 `invalid`、`saveFailed`。只影响界面，不影响接口权限 | 登录 | 不写操作记录 |
-| `GET /overview` | 当前账户自己的概览（v0.19 起）：`{"widgets":null 或 [{"id","size"}],"devices":[{"name","mac"}]}`。`widgets` 为 `null` 表示默认布局；`size` 是 `narrow`、`half` 或 `full`。v0.20 起还可能有 `look`、`lookAt`（同步的外观和改动时间）、`from`（布局来自哪台面板）；超级管理员另有 `nodes`（已配对的面板和同步状态：`id`、`name`、`online`、`auto`、`look`、`devices`、`problem`、`at`）和 `previous`（可以换回的布局：`from`、`at`） | 登录 | |
+| `GET /overview` | 当前账户自己的概览（v0.19 起）：`{"widgets":null 或 [{"id","size"}],"devices":[{"name","mac"}]}`。`widgets` 为 `null` 表示默认布局；`size` 是 `narrow`、`half` 或 `full`。v0.20 起还可能有 `look`、`lookAt`（同步的外观和改动时间）、`from`（布局来自哪台面板）；超级管理员另有 `nodes`（已配对的面板和同步状态：`id`、`name`、`online`、`auto`、`look`、`devices`、`problem`、`at`）和 `previous`（可以换回的内容：`from`、`at`，v0.21 起还有 `layout`、`devices`，表示会换回哪些） | 登录 | |
 | `PUT /overview/layout` | `{"widgets":null 或 […]}`，最多 40 个，空列表是空页面。返回同 `GET /overview`；错误码 `invalid`、`saveFailed` | 登录 | 不写操作记录 |
 | `PUT /overview/devices` | `{"devices":[…]}`，概览里的唤醒设备，最多 50 台。返回和错误码同上 | 登录 | 不写操作记录 |
 | `PUT /overview/look` | `{"theme","style","lang","adapter"}`，要同步的外观（v0.20 起） | 登录 | 不写操作记录 |
@@ -43,7 +43,7 @@
 | `PUT /overview/sync/{id}` | 打开和一台面板的自动同步，或修改同步的内容（v0.20 起）：`{"look","devices","use"}`，`use` 为空、`mine` 或 `theirs`。两边不同而没写 `use` 时 409 `differs`，带 `mineAt`、`theirsAt` | 超级 | |
 | `DELETE /overview/sync/{id}` | 关闭自动同步，两边都停（v0.20 起） | 超级 | |
 | `POST /overview/sync/{id}` | 只复制一次（v0.20 起）：`{"look","devices","to"}`，`to` 为 `true` 时复制到对方，否则从对方复制 | 超级 | |
-| `POST /overview/undo` | 换回被对方替换的布局（v0.20 起） | 超级 | 不写操作记录 |
+| `POST /overview/undo` | 换回被对方替换的布局（v0.20 起），以及唤醒设备（v0.21 起） | 超级 | 不写操作记录 |
 | `GET /title`、`PUT /title` | 面板标题（读取不需要登录） | 修改：系统·管理 | |
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
 | `GET /settings/listen` | `{"current":[地址…],"port","waiting":[还打不开的地址…],"options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
@@ -52,7 +52,7 @@
 | `GET /settings/vmrest`、`POST /settings/vmrest` | 查看、设置 vmrest 账号 | 系统·查看；设置：系统·管理 | 设置需验证 |
 | `GET /access`、`PUT /access` | 权限组，以及可选的用户和用户组 | 超级 | 修改需验证 |
 
-同步概览的错误码：`noAccount`（对方没有同名的超级管理员）、`outdated`（对方版本太旧）、`unreached`（没有应答）、`notLinked`、`notFound`、`differs`、`syncInvalid`、`saveFailed`。
+同步概览的错误码：`noAccount`（对方没有同名的超级管理员）、`outdated`（对方版本太旧）、`unreached`（没有应答）、`notLinked`、`notFound`、`differs`、`syncInvalid`、`saveFailed`；v0.21 起还有 `clockAhead`（两台主机的时间相差太多）和 `tooFast`（请求太多）。
 
 ## 虚拟机
 
@@ -73,7 +73,7 @@
 | `DELETE /vms/{id}` | 删除虚拟机。还有链接克隆在用时 409 `hasClones`，`clones` 是它们的名称 | 虚拟机·管理 | 确认名 |
 | `GET/POST /vms/{id}/clone` | 克隆进度、开始克隆（202） | 虚拟机·查看；开始：虚拟机·管理 | |
 | `GET/POST /vms/{id}/maintenance` | 维护的进度；开始维护（升级虚拟硬件、安装 VMware Tools、整理或压缩磁盘）。整理和压缩返回 202，在后台进行（v0.17 起）。安装 VMware Tools 在光盘放进光驱后就返回，不等客户机里装完 | 虚拟机·查看；开始：虚拟机·管理 | 确认名 |
-| `POST /vms/register` | 登记已有虚拟机（`.vmx` 必须在虚拟机目录里） | 虚拟机·管理 | |
+| `POST /vms/register` | 登记已有虚拟机。`.vmx` 必须在虚拟机目录里；Linux 上文件要属于运行面板的用户，文件夹属于它或 root，否则 409 `notOwned`（v0.21 起） | 虚拟机·管理 | |
 | `GET/POST /vms/{id}/config` | 读取、修改硬件配置（包括网页控制台开关）。含磁盘扩容时返回 202，进度见 `…/maintenance` | 虚拟机·查看；修改：虚拟机·管理 | 确认名 |
 | `GET /vms/{id}/snapshots` | 快照列表 | 虚拟机·查看 | |
 | `POST /vms/{id}/snapshots`、`…/snapshots/revert`、`…/snapshots/delete` | 拍快照、恢复、删除（202）。还有链接克隆在用的快照不能删除：409 `hasClones` | 虚拟机·管理 | 恢复、删除要确认名 |
@@ -82,9 +82,9 @@
 
 | 方法和路径 | 说明 | 权限 | 其他 |
 |---|---|---|---|
-| `GET /images`、`PUT /images/{name}`、`DELETE /images/{name}` | 系统镜像列表、上传、删除 | 虚拟机·查看；上传、删除：虚拟机·管理 | |
+| `GET /images`、`PUT /images/{name}`、`DELETE /images/{name}` | 系统镜像列表、上传、删除。上传的错误码（v0.21 起）：429 `tooManyUploads`（已有 3 个在传）、507 `noSpace`（磁盘放不下）、400 `stalled`（60 秒没有新数据） | 虚拟机·查看；上传、删除：虚拟机·管理 | |
 | `GET /images/{name}/windows` | 镜像里的 Windows 11 版本（v0.16 起）：`editions`（`index`、`name`、`id`）、`language`、`build`。不是 x64 的 Windows 11 时 422 `notWindows11` | 虚拟机·管理 | |
-| `GET /places`、`PUT /places` | 新虚拟机存放位置 | 虚拟机·查看；修改：虚拟机·管理 | 修改需验证 |
+| `GET /places`、`PUT /places` | 新虚拟机存放位置 | 虚拟机·查看；修改：超级（v0.21 之前是虚拟机·管理） | 修改需验证 |
 | `GET /networks` | VMnet 列表 | 虚拟机·查看 | |
 | `PUT/DELETE /networks/{vmnet}/forwards/{protocol}/{port}` | NAT 网络的端口转发。端口已有转发时 409 `exists`，带 `"replace":true` 才替换（v0.17 起） | 虚拟机·管理 | |
 
@@ -113,7 +113,9 @@
 | `POST /schedules`、`PUT/DELETE /schedules/{id}` | 任务：`name`、`kind`（`vm` 或 `wol`）、`vmId` 和 `action`，或 `mac`；`at`、`days`、`enabled`；受保护的虚拟机带 `confirm` | 虚拟机·管理 | 验证 |
 | `POST /schedules/wake` | `{"mac"}`，立即发送唤醒包 | 虚拟机·管理 | 验证 |
 | `GET /peers` | 本面板、已配对的节点和状态、留言、发现的面板 | 系统·查看 | |
-| `POST /peers/code`、`POST /peers`、`DELETE /peers/{id}` | 生成配对码、配对（`{"url","code"}`）、取消配对 | 系统·管理 | 验证 |
+| `POST /peers/code`、`DELETE /peers/{id}` | 生成配对码、取消配对 | 系统·管理 | 验证 |
+| `POST /peers/check` | 配对第一步（v0.21 起）：`{"url","fingerprint"}` → `{"url","fingerprint"}`，读取那个地址的证书指纹，不发送配对码。请求里的 `fingerprint` 可省略，是对方广播的指纹；不同时 409 `certMismatch` | 系统·管理 | 验证 |
+| `POST /peers` | 配对第二步：`{"url","fingerprint","code"}`。`fingerprint` 是核对过的指纹，从 v0.21 起必填；对方出示别的证书时 409 `certChanged`，配对码不会发出 | 系统·管理 | 验证 |
 | `POST /peers/{id}/certificate` | 接受节点的新证书（v0.17 起）：`{"fingerprint","password"}`；不是正在等待确认的证书时 409 `certChanged` | 系统·管理 | 每次都要密码 |
 | `POST /peers/{id}/messages`、`POST /peers/read` | 留言、标为已读 | 系统·管理 | |
 | `POST /backups/delete` | 删除面板的一份备份：`{"id","password"}` | 系统·管理 | 每次都要密码 |
@@ -129,7 +131,7 @@
 | `POST /alerts/test` | 向所有渠道发测试消息 | 系统·管理 | |
 | `GET /alerts/thresholds`、`PUT /alerts/thresholds` | 性能阈值，整体读取和替换：`{"schemaVersion","host","vms"}`，每条规则 `{"enabled","value","duration","severity"}` | 系统·查看；修改：系统·管理 | |
 | `GET /alerts/notices`、`PUT /alerts/notices` | 哪些通知也发到告警渠道（USB 接入和移除） | 系统·查看；修改：系统·管理 | |
-| `GET /alerts/email`、`PUT /alerts/email`、`POST /alerts/email/test` | 邮件设置、保存、试发 | 系统·查看；写入：系统·管理 | |
+| `GET /alerts/email`、`PUT /alerts/email`、`POST /alerts/email/test` | 邮件设置、保存、试发。`password` 留空表示沿用已保存的；服务器、端口、加密方式或用户名改了却没带密码时，400 `passwordNeeded`（v0.21 起） | 系统·查看；写入：系统·管理 | |
 | `GET /update` | 版本信息 | 系统·查看 | |
 | `POST /update/check`、`POST /update/install`、`POST /update/restart` | 立即检查、下载安装、重启 | 系统·管理 | |
 
@@ -173,7 +175,7 @@
 | Cockpit（Linux） | `GET /cockpit`；`POST /cockpit/install` | 同上 |
 | 备份（Linux） | `GET /backups`；删除走上面的 `POST /api/v1/backups/delete` | 系统·查看 |
 | 组件（Linux） | `POST /components/{id}/install`（`id`：`wireguard`、`dnsmasq`、`nftables`、`smartmontools`）；用 apt 安装，已装时不做事。未知组件 404 `notFound`，没有 apt 501 `noApt`，已有别的软件包任务 409 `packagesBusy` | 主机访问·管理 |
-| 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members`。改能使用 sudo 的账户要带 `current`（它自己的当前密码，v0.17 起），否则返回 `sudoPassword`、`sudoWrongPassword`、`sudoNoPassword` 或 `sudoLocked`；签发证书同样 | 同上 |
+| 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members`。改能取得 root 权限的账户（`GET /accounts` 里 `privileged` 为 `true`）要带 `current`（它自己的当前密码；sudo 从 v0.17 起，docker 等组从 v0.21 起），否则返回 `sudoPassword`、`sudoWrongPassword`、`sudoNoPassword` 或 `sudoLocked`；签发证书同样。非超级管理员改面板的运行用户或权限组里别人的密码、公钥，或为他们签发证书，返回 403 `superOnly` | 同上 |
 | SSH 证书 | `GET /certs`；`POST /certs/ca`；`POST /certs`；`POST /certs/{serial}/revoke` | 同上 |
 | 防火墙 | `GET /firewall`；`PUT /firewall`（开始 90 秒试用）；`POST /firewall/confirm`、`/firewall/revert` | 同上 |
 | USB 存储（Linux） | `GET /usb`；`POST /usb/mount`、`/usb/unmount`、`/usb/eject` | 监控·查看；挂载、卸载、弹出：监控·操作 |
