@@ -8,7 +8,7 @@
 |---|---|
 | `owohost` 服务 | 面板本身，以“虚拟机所属用户”运行，开机自启 |
 | `owohost-vmrest` 服务 | 以同一用户运行 VMware 的 REST 接口 vmrest，只开 Unix 套接字，不开 TCP 端口。没装 Workstation 时被跳过，面板照常运行 |
-| `owohost-guests` 服务 | 关机钩子：宿主机关机或重启前，把仍在运行的虚拟机同时正常关机（最多等 10 分钟） |
+| `owohost-guests` 服务 | 关机钩子：宿主机关机或重启前，把仍在运行的虚拟机同时正常关机，没有运行 VMware Tools 的改为挂起（最多等 10 分钟） |
 | `owohost-update.path` | 面板下载并验证过更新后，由它以 root 身份安装，网页里不用输 root 密码 |
 | `owohost-admin` 服务 | root 服务，一直运行：核对登录密码；`admin on` 后还做主机访问管理（账户、SSH、WireGuard、内网 DNS、防火墙）和 USB 存储 |
 | `/usr/local/bin/owohostctl` | 管理工具，安装、启停、配置、体检、更新都用它 |

@@ -61,8 +61,10 @@
 | `GET /inventory` | 虚拟机清单快照：来源、状态、更新时间、每台虚拟机 | 虚拟机·查看 | |
 | `GET /vms/{id}/network` | 网卡、VMnet、MAC、客户机 IP | 虚拟机·查看 | |
 | `GET /vms/usage`、`GET /vms/{id}/usage` | CPU、内存、磁盘、网络用量 | 虚拟机·查看 | |
-| `POST /vms/{id}/power` | 电源操作 | 虚拟机·操作 | 确认名 |
-| `GET /vms/{id}/console` | `{"enabled","running"}`：控制台是否开启、虚拟机是否在运行 | 虚拟机·操作 | |
+| `POST /vms/{id}/power` | 电源操作。正常关机、重启时 VMware Tools 没在运行返回 409 `noTools`（v0.22 起） | 虚拟机·操作 | 确认名 |
+| `GET /vms/{id}/prompt` | 虚拟机关机途中在等的提示（v0.22 起）：`{"prompt"}`，没有时为空 | 虚拟机·查看 | |
+| `POST /vms/{id}/release` | 释放卡住的虚拟机（v0.22 起）：`{"action":"release"}` 重启 vmrest，`{"action":"end","confirm"}` 结束虚拟机进程（仅 Linux）。错误码：`notStuck`、`stillStuck`、`vmrestUnmanaged`、`confirmRequired` | 虚拟机·操作 | 受保护的结束进程要确认名 |
+| `GET /vms/{id}/console` | `{"enabled","running","pointer"}`：控制台是否开启、虚拟机是否在运行、鼠标设置是否齐全（`pointer` 为 v0.22 起） | 虚拟机·操作 | |
 | `GET /vms/{id}/console/ws` | 控制台的 WebSocket，二进制帧是 VNC 数据。打不开时 409 `consoleOff`、`notRunning`，或 502 `unreachable`、`authFailed` | 虚拟机·操作 | |
 | `PUT /vms/{id}/console/size` | 改客户机的分辨率（v0.16 起）：`{"width","height"}`，宽 320–7680、高 200–4320。错误码：400 `invalidSize`，409 `noTools`（客户机没有 VMware Tools 或还没启动）、`notRunning`，501 `unsupported`（没有 `vmcli`），502 `screenFailed` | 虚拟机·操作 | 不写操作记录 |
 | `PUT /vms/{id}/note` | 写备注 | 虚拟机·操作 | |
