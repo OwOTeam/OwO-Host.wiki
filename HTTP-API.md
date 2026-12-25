@@ -48,9 +48,9 @@
 | `GET /settings/entry`、`PUT /settings/entry` | 查看、更换登录入口；换后所有会话结束 | 系统·查看；更换：系统·管理 | 更换需验证 |
 | `GET /settings/listen` | `{"current":[地址…],"port","waiting":[还打不开的地址…],"options":[{"ip","interface"}],"max","pending"}`；只列本机和局域网地址 | 系统·查看 | |
 | `POST /settings/listen` | `{"addresses":[地址…],"port"}`：换监听地址（1 到 4 个本机或局域网地址，公网地址返回 400 `invalid`）或端口，进入 90 秒试用 | 系统·管理 | 验证 |
-| `POST /settings/listen/confirm`、`…/revert` | 保留或撤销新地址 | 系统·管理 | |
+| `POST /settings/listen/confirm`、`…/revert` | 保留或撤销新地址。面板还没换到新地址时，保留返回 409 `notYet`；没有在试用时，撤销不做任何事（v0.21.1 起） | 系统·管理 | |
 | `GET /settings/vmrest`、`POST /settings/vmrest` | 查看、设置 vmrest 账号 | 系统·查看；设置：系统·管理 | 设置需验证 |
-| `GET /access`、`PUT /access` | 权限组，以及可选的用户和用户组 | 超级 | 修改需验证 |
+| `GET /access`、`PUT /access` | 权限组，以及可选的用户和用户组。`GET` 返回 `revision`；`PUT` 带上它时，别人已经改过就返回 409 `changed`（v0.21.1 起） | 超级 | 修改需验证 |
 
 同步概览的错误码：`noAccount`（对方没有同名的超级管理员）、`outdated`（对方版本太旧）、`unreached`（没有应答）、`notLinked`、`notFound`、`differs`、`syncInvalid`、`saveFailed`；v0.21 起还有 `clockAhead`（两台主机的时间相差太多）和 `tooFast`（请求太多）。
 
@@ -175,9 +175,9 @@
 | Cockpit（Linux） | `GET /cockpit`；`POST /cockpit/install` | 同上 |
 | 备份（Linux） | `GET /backups`；删除走上面的 `POST /api/v1/backups/delete` | 系统·查看 |
 | 组件（Linux） | `POST /components/{id}/install`（`id`：`wireguard`、`dnsmasq`、`nftables`、`smartmontools`）；用 apt 安装，已装时不做事。未知组件 404 `notFound`，没有 apt 501 `noApt`，已有别的软件包任务 409 `packagesBusy` | 主机访问·管理 |
-| 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members`。改能取得 root 权限的账户（`GET /accounts` 里 `privileged` 为 `true`）要带 `current`（它自己的当前密码；sudo 从 v0.17 起，docker 等组从 v0.21 起），否则返回 `sudoPassword`、`sudoWrongPassword`、`sudoNoPassword` 或 `sudoLocked`；签发证书同样。非超级管理员改面板的运行用户或权限组里别人的密码、公钥，或为他们签发证书，返回 403 `superOnly` | 同上 |
-| SSH 证书 | `GET /certs`；`POST /certs/ca`；`POST /certs`；`POST /certs/{serial}/revoke` | 同上 |
-| 防火墙 | `GET /firewall`；`PUT /firewall`（开始 90 秒试用）；`POST /firewall/confirm`、`/firewall/revert` | 同上 |
+| 账户 | `GET /accounts`；`POST /accounts/users`；`DELETE /accounts/users/{name}`；`PUT …/{name}/ssh`、`…/password`；`GET/PUT …/{name}/keys`；`POST /accounts/groups`；`DELETE /accounts/groups/{name}`；`POST /accounts/groups/{name}/members`。改能取得 root 权限的账户（`GET /accounts` 里 `privileged` 为 `true`）要带 `current`（它自己的当前密码；sudo 从 v0.17 起，docker 等组从 v0.21 起），否则返回 `sudoPassword`、`sudoWrongPassword`、`sudoNoPassword` 或 `sudoLocked`；签发证书同样。非超级管理员改面板的运行用户或权限组里别人的密码、公钥，或为他们签发证书，返回 403 `superOnly`。v0.21.1 起：新建用户时宿主机上还有同名主目录，返回 409 `homeExists`，确认要接着用就带 `keepHome: true`；公钥的 `GET` 返回 `revision`，`PUT` 带上它时，别人已经改过就返回 409 `changed` | 同上 |
+| SSH 证书 | `GET /certs`；`POST /certs/ca`；`POST /certs`；`POST /certs/{serial}/revoke`。列表里 `promoted` 为 `true` 的是[待核对](主机访问#ssh-证书linux)的证书（v0.21.1 起） | 同上 |
+| 防火墙 | `GET /firewall`；`PUT /firewall`（开始 90 秒试用）；`POST /firewall/confirm`、`/firewall/revert`。`GET` 返回 `revision`，`PUT` 带上它时，别人已经改过就返回 409 `changed`（v0.21.1 起） | 同上 |
 | USB 存储（Linux） | `GET /usb`；`POST /usb/mount`、`/usb/unmount`、`/usb/eject` | 监控·查看；挂载、卸载、弹出：监控·操作 |
 | 硬盘 | `GET /disks` | 监控·查看 |
 | 系统事件 | `GET /events` | 监控·查看 |
